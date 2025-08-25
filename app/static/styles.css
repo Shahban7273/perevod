@@ -1,0 +1,11 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: #0b1020; color: #e8eaf6; }
+.container { max-width: 720px; margin: 48px auto; padding: 24px; background: #151a2e; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+h1 { margin-top: 0; font-weight: 700; font-size: 28px; }
+label { display: block; margin: 12px 0; }
+input[type="file"], input[type="text"] { width: 100%; padding: 10px; margin-top: 6px; background: #0f1428; border: 1px solid #2a3158; color: #e8eaf6; border-radius: 8px; }
+button { background: #5865f2; color: white; padding: 12px 16px; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px; }
+button:hover { background: #4854d4; }
+.status { margin-top: 16px; opacity: 0.9; }
+.result { margin-top: 16px; }
+a { color: #70d6ff; }

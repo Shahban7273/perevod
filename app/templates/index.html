@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Замена озвучки — MVP</title>
+	<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+	<div class="container">
+		<h1>Замена аудиодорожки в видео</h1>
+		<form id="form" enctype="multipart/form-data">
+			<label>
+				Видео файл (mp4, mkv, mov)
+				<input type="file" name="video_file" accept="video/*" required />
+			</label>
+			<label>
+				Новая аудиодорожка (необязательно)
+				<input type="file" name="audio_file" accept="audio/*" />
+			</label>
+			<label>
+				Целевой язык (для будущего дубляжа)
+				<input type="text" name="target_language" placeholder="например: ar" />
+			</label>
+			<button type="submit">Запустить</button>
+		</form>
+		<div id="status" class="status"></div>
+		<div id="result" class="result"></div>
+	</div>
+	<script>
+	const form = document.getElementById('form');
+	const statusBox = document.getElementById('status');
+	const resultBox = document.getElementById('result');
+
+	form.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		statusBox.textContent = 'Загружаем и ставим в очередь...';
+		resultBox.innerHTML = '';
+		const formData = new FormData(form);
+		const res = await fetch('/api/replace-audio', { method: 'POST', body: formData });
+		if (!res.ok) {
+			statusBox.textContent = 'Ошибка при отправке файла';
+			return;
+		}
+		const { job_id } = await res.json();
+		statusBox.textContent = 'Обработка началась...';
+
+		const poll = async () => {
+			const r = await fetch(`/api/job/${job_id}`);
+			if (!r.ok) { statusBox.textContent = 'Ошибка статуса'; return; }
+			const data = await r.json();
+			statusBox.textContent = `Статус: ${data.status}` + (data.error ? ` — ${data.error}` : '');
+			if (data.status === 'completed' && data.download_url) {
+				resultBox.innerHTML = `<a href="${data.download_url}">Скачать результат</a>`;
+				return;
+			}
+			if (data.status === 'failed') return;
+			setTimeout(poll, 1500);
+		};
+		poll();
+	});
+	</script>
+</body>
+</html>
